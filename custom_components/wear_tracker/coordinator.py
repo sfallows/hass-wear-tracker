@@ -585,6 +585,12 @@ class WearCoordinator:
             return
         if domain == "binary_sensor" and not self._include_binary_sensors:
             return
+        # Same rule as scan_trackable: integrations create setting switches (e.g.
+        # a Shelly input lock) disabled or as config entities; never prompt for them.
+        if reg_entry is not None and (
+            reg_entry.disabled or reg_entry.entity_category is not None
+        ):
+            return
         if self._discovery_mode == DISCOVERY_AUTO_TRACK:
             await self.async_add_tracked_entities([entity_id])
         elif self._discovery_mode == DISCOVERY_PROMPT:

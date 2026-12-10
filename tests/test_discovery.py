@@ -5,6 +5,7 @@ import pytest
 
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from homeassistant.const import EntityCategory  # noqa: E402
 from homeassistant.helpers import device_registry as dr  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 from homeassistant.helpers import issue_registry as ir  # noqa: E402
@@ -48,6 +49,26 @@ async def test_prompt_mode_raises_repair_issue(hass, enable_custom_integrations)
     issue = ir.async_get(hass).async_get_issue(DOMAIN, "new_device_switch.pump")
     assert issue is not None
     assert issue.data == {"entity_id": "switch.pump", "domain": "switch"}
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"disabled_by": er.RegistryEntryDisabler.INTEGRATION},
+        {"entity_category": EntityCategory.CONFIG},
+    ],
+)
+async def test_new_setting_entity_is_not_discovered(hass, enable_custom_integrations, kwargs):
+    """A setting switch (disabled or config category, like a Shelly input lock)
+    raises no repair in prompt mode and is not tracked in auto_track."""
+    entry = await _setup_entry(hass, {"entities": [], "discovery_mode": "prompt"})
+    er.async_get(hass).async_get_or_create(
+        "switch", "demo", "uid-lock", suggested_object_id="input_lock", **kwargs
+    )
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "new_device_switch.input_lock") is None
+    assert "switch.input_lock" not in discovery.scan_trackable(hass)
+    assert entry.options["entities"] == []
 
 
 async def test_off_mode_ignores_new_entity(hass, enable_custom_integrations):
