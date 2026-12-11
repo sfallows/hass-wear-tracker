@@ -142,8 +142,10 @@ def _backfill(
     model: str | None = None,
     rated_hours: float | None = None,
     rated_cycles: int | None = None,
+    friendly_name: str | None = None,
 ) -> TrackedEntity:
-    """Fill in columns that are currently NULL (never overwrite a set value)."""
+    """Fill in columns that are currently NULL (never overwrite a set value),
+    except friendly_name, a display label that follows the source's current name."""
     candidates = {
         "unique_id": (unique_id, row.unique_id),
         "platform": (platform, row.platform),
@@ -153,6 +155,8 @@ def _backfill(
         "rated_cycles": (rated_cycles, row.rated_cycles),
     }
     updates = {col: new for col, (new, cur) in candidates.items() if new is not None and cur is None}
+    if friendly_name is not None and friendly_name != row.friendly_name:
+        updates["friendly_name"] = friendly_name
     if not updates:
         return row
     set_clause = ", ".join(f"{col} = ?" for col in updates)
@@ -224,6 +228,7 @@ def upsert(
             by_id = _backfill(
                 conn, by_id, platform=platform, manufacturer=manufacturer,
                 model=model, rated_hours=rated_hours, rated_cycles=rated_cycles,
+                friendly_name=friendly_name,
             )
             return _resume_if_removed(conn, by_id)
 
@@ -254,7 +259,7 @@ def upsert(
             return _backfill(
                 conn, existing, unique_id=unique_id, platform=platform,
                 manufacturer=manufacturer, model=model, rated_hours=rated_hours,
-                rated_cycles=rated_cycles,
+                rated_cycles=rated_cycles, friendly_name=friendly_name,
             )
     conn.execute(
         """
