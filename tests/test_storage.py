@@ -61,6 +61,27 @@ def test_upsert_backfills_unique_id():
     assert row.unique_id == "abc"
 
 
+def test_upsert_refreshes_friendly_name():
+    """A source renamed in its app (e.g. a Hue lamp) must rename its wear device."""
+    conn = _seed_conn()
+    registry.upsert(
+        conn, entity_id="light.a", domain="light", tracking_since=1,
+        unique_id="abc", friendly_name="Family room",
+    )
+    row = registry.upsert(
+        conn, entity_id="light.a", domain="light", tracking_since=1,
+        unique_id="abc", friendly_name="Family room lamp",
+    )
+    assert row.friendly_name == "Family room lamp"
+    # No unique_id: the bare entity_id path refreshes it too.
+    registry.upsert(conn, entity_id="light.b", domain="light", tracking_since=1, friendly_name="Old")
+    row = registry.upsert(conn, entity_id="light.b", domain="light", tracking_since=1, friendly_name="New")
+    assert row.friendly_name == "New"
+    # A missing name (source state not loaded yet) keeps the stored one.
+    row = registry.upsert(conn, entity_id="light.b", domain="light", tracking_since=1)
+    assert row.friendly_name == "New"
+
+
 def test_upsert_follows_unique_id_across_rename_while_down():
     conn = _seed_conn()
     first = registry.upsert(
