@@ -34,15 +34,15 @@ class HealthAlertBinarySensor(BinarySensorEntity):
         self._coordinator = coordinator
         self._meta_id = tracked.id
         self._attr_unique_id = f"wear_tracker_{wear_sensor_root(tracked)}_health_alert"
-        device_info = DeviceInfo(
+        # Passed only when set: an explicit None would clear an existing link.
+        via = {"via_device_id": via_device_id} if via_device_id is not None else {}
+        self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, str(tracked.id))},
             name=tracked.friendly_name or tracked.entity_id,
             manufacturer=tracked.manufacturer,
             model=tracked.model,
+            **via,
         )
-        if via_device_id is not None:
-            device_info["via_device_id"] = via_device_id
-        self._attr_device_info = device_info
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
