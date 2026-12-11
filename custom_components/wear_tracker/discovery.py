@@ -36,7 +36,9 @@ def scan_trackable(
     ent_reg = er.async_get(hass)
     found: list[str] = []
     for entry in ent_reg.entities.values():
-        if entry.disabled:
+        # Disabled entities and config/diagnostic ones (settings such as a Shelly
+        # input lock) are not loads worth tracking.
+        if entry.disabled or entry.entity_category is not None:
             continue
         # Skip our own entities (health-alert binary sensors) so auto_track never
         # tracks itself into an unbounded reload loop.

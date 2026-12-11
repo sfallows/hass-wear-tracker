@@ -62,7 +62,7 @@ Track all 2 vacuums? [x]
 
 Then pick a discovery mode for future new devices:
 
-- **`prompt` (default)** — when a new trackable entity appears, HA shows a Repair Issue ("Track `light.foo`?" Yes / Skip / Never)
+- **`prompt` (default)** — when a new trackable entity appears, HA shows a Repair Issue ("Track `light.foo`?" Yes / Skip / Never). Disabled entities and config/diagnostic ones (settings, not loads) are never offered.
 - **`auto_track`** — silently start tracking every new entity in trackable domains, using the catalog's default rated hours
 - **`off`** — manual additions only
 

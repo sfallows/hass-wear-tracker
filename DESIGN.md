@@ -304,7 +304,7 @@ wear_tracker:
 ### New-device prompts (v0.2+)
 
 - Coordinator listens to `event_entity_registry_updated` (action=`create`).
-- The create handler first skips the integration's **own** entities (`platform == wear_tracker`, e.g. the health-alert binary sensors — tracking them would loop discovery), already-excluded entities/domains, and non-trackable domains. A `create` for a previously-removed `entity_id` still present in the tracked options instead schedules a reload, resuming via the §4 identity path.
+- The create handler first skips the integration's **own** entities (`platform == wear_tracker`, e.g. the health-alert binary sensors — tracking them would loop discovery), already-excluded entities/domains, non-trackable domains, and setting entities: disabled ones and any with an `entity_category` (config/diagnostic, e.g. a Shelly input lock), which `scan_trackable` skips too. A `create` for a previously-removed `entity_id` still present in the tracked options instead schedules a reload, resuming via the §4 identity path.
 - If entity domain is trackable and `discovery_mode == "prompt"`, create a Repair Issue via `ir.async_create_issue` with `severity=warning`, `is_fixable=True`, `translation_key="new_device"`, and `data={"entity_id": ..., "domain": ...}`.
 - The Repair fix flow (`repairs.py:NewDeviceRepairFlow`) presents three menu options: **Track**, **Skip**, **Never ask for this domain**.
 - "Never" updates option `excluded_domains` on the config entry.
